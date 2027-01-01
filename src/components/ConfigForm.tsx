@@ -16,14 +16,17 @@ const CAMPOS: [string, string, string?][] = [
 export function ConfigForm({ inicial }: { inicial: C }) {
   const router = useRouter();
   const [d, setD] = useState<C>(inicial);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [salvando, setSalvando] = useState(false);
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
+    setSalvando(true); setMsg(null);
     const { id, ...resto } = d;
     void id;
     const { error } = await createClient().from("configuracoes").update({ ...resto, vencimento_dias: Number(resto.vencimento_dias) || 10 }).eq("id", 1);
-    setMsg(error ? error.message : "Configurações salvas.");
-    router.refresh();
+    setSalvando(false);
+    setMsg(error ? { ok: false, t: "Não foi possível salvar: " + error.message } : { ok: true, t: "✓ Configurações salvas" });
+    if (!error) { router.refresh(); setTimeout(() => setMsg(null), 5000); }
   }
   return (
     <form onSubmit={salvar} className="card p-6 flex flex-col gap-4">
@@ -42,7 +45,7 @@ export function ConfigForm({ inicial }: { inicial: C }) {
         <textarea id="mensagem_cobranca" rows={10} className="input h-auto py-2.5 font-mono text-[13.5px]" value={String(d.mensagem_cobranca ?? "")} onChange={(e) => setD({ ...d, mensagem_cobranca: e.target.value })} />
         <span className="text-xs text-muted">Campos que o sistema preenche: {"{cliente}"} {"{fatura}"} {"{valor}"} {"{vencimento}"} {"{atraso}"} {"{pix}"} {"{link}"}</span>
       </div>
-      <div className="flex items-center gap-3"><button className="btn-primary">Salvar</button>{msg && <span className="text-sm text-muted">{msg}</span>}</div>
+      <div className="flex items-center gap-3"><button className="btn-primary disabled:opacity-60" disabled={salvando}>{salvando ? "Salvando…" : "Salvar"}</button>{msg && <span role="status" className={`text-sm font-semibold rounded-lg px-3 py-1.5 ${msg.ok ? "bg-[#E6F4EC] text-[#187A42]" : "bg-[#FDECEC] text-[#B42318]"}`}>{msg.t}</span>}</div>
     </form>
   );
 }
