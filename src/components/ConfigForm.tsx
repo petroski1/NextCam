@@ -1,0 +1,43 @@
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+type C = Record<string, string | number | null>;
+const CAMPOS: [string, string, string?][] = [
+  ["empresa_nome", "Nome da empresa"], ["cnpj", "CNPJ"], ["endereco", "Endereço"], ["telefone", "Telefone"],
+  ["whatsapp", "WhatsApp (só números, com DDD)", "Ex.: 21981566811 — aparece no botão da página de vendas"],
+  ["email_equipe", "E-mail da equipe", "Recebe o aviso de nova solicitação do portal"],
+  ["pix_chave", "Chave Pix", "Celular no formato +55DDDNÚMERO, CPF/CNPJ só números, e-mail ou chave aleatória"],
+  ["pix_nome", "Nome do favorecido no Pix"], ["pix_cidade", "Cidade do favorecido no Pix"],
+  ["vencimento_dias", "Vencimento padrão da fatura (dias)"],
+];
+
+export function ConfigForm({ inicial }: { inicial: C }) {
+  const router = useRouter();
+  const [d, setD] = useState<C>(inicial);
+  const [msg, setMsg] = useState("");
+  async function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    const { id, ...resto } = d;
+    void id;
+    const { error } = await createClient().from("configuracoes").update({ ...resto, vencimento_dias: Number(resto.vencimento_dias) || 10 }).eq("id", 1);
+    setMsg(error ? error.message : "Configurações salvas.");
+    router.refresh();
+  }
+  return (
+    <form onSubmit={salvar} className="card p-6 flex flex-col gap-4">
+      <h2 className="text-[17px] font-semibold">Dados da empresa, Pix e avisos</h2>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+        {CAMPOS.map(([k, l, dica]) => (
+          <div key={k} className="flex flex-col gap-1.5">
+            <label htmlFor={k} className="label">{l}</label>
+            <input id={k} className="input" value={String(d[k] ?? "")} onChange={(e) => setD({ ...d, [k]: e.target.value })} />
+            {dica && <span className="text-xs text-muted">{dica}</span>}
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center gap-3"><button className="btn-primary">Salvar</button>{msg && <span className="text-sm text-muted">{msg}</span>}</div>
+    </form>
+  );
+}

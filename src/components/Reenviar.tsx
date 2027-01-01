@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { avisar } from "./Avisar";
 
 export function Reenviar({ id, mensagem }: { id: string; mensagem: string | null }) {
   const router = useRouter();
@@ -17,6 +18,7 @@ export function Reenviar({ id, mensagem }: { id: string; mensagem: string | null
         onClick={async () => {
           const { error } = await createClient().rpc("reenviar_solicitacao", { p_os: id });
           if (error) return setErro(error.message);
+          avisar("nova_solicitacao", { os_id: id });
           router.refresh();
         }}
       >

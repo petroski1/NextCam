@@ -25,7 +25,7 @@ export default function TrocarSenhaPage() {
       return;
     }
     await supabase.rpc("senha_trocada");
-    router.replace("/");
+    router.replace("/entrar");
     router.refresh();
   }
 

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { avisar } from "./Avisar";
 
 export function Resposta({ id, status, mensagem }: { id: string; status: string; mensagem: string | null }) {
   const supabase = createClient();
@@ -17,6 +18,7 @@ export function Resposta({ id, status, mensagem }: { id: string; status: string;
     const { error } = await supabase.rpc("responder_solicitacao", { p_os: id, p_acao: acao, p_mensagem: texto.trim() || null });
     setOcupado(false);
     if (error) return setErro(error.message);
+    avisar(acao === "aceitar" ? "aceita" : acao === "ajuste" ? "ajuste" : "recusada", { os_id: id });
     router.refresh();
   }
 

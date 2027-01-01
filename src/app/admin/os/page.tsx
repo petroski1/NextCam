@@ -14,7 +14,8 @@ const ABAS = [
 
 export default async function ListaOS({ searchParams }: { searchParams: Promise<{ s?: string; q?: string }> }) {
   const { s = "todas", q = "" } = await searchParams;
-  const { supabase } = await getSessao();
+  const { supabase, perfil } = await getSessao();
+  const valores = perfil ? perfil.papel !== "producao" : false;
   let query = supabase
     .from("os")
     .select("id, numero, paciente, status, origem, total, created_at, clientes(nome), os_itens(material, elementos, qtd)")
@@ -46,7 +47,7 @@ export default async function ListaOS({ searchParams }: { searchParams: Promise<
       <section className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="tbl min-w-[860px]">
-            <thead><tr><th>Nº OS</th><th>Abertura</th><th>Cliente</th><th>Paciente</th><th>Material · elementos</th><th>Origem</th><th>Status</th><th className="text-right">Valor</th></tr></thead>
+            <thead><tr><th>Nº OS</th><th>Abertura</th><th>Cliente</th><th>Paciente</th><th>Material · elementos</th><th>Origem</th><th>Status</th>{valores && <th className="text-right">Valor</th>}</tr></thead>
             <tbody>
               {(data ?? []).map((o) => (
                 <tr key={o.id}>
@@ -58,7 +59,7 @@ export default async function ListaOS({ searchParams }: { searchParams: Promise<
                   <td className="text-[13.5px]">{(o.os_itens ?? []).map((i) => `${i.material}${i.elementos?.length ? " · " + i.elementos.join(", ") : ` (${i.qtd})`}`).join(" + ")}</td>
                   <td>{o.origem === "portal" ? "Portal" : "Equipe"}</td>
                   <td><Status s={o.status} /></td>
-                  <td className="text-right whitespace-nowrap">{brl(o.total)}</td>
+                  {valores && <td className="text-right whitespace-nowrap">{brl(o.total)}</td>}
                 </tr>
               ))}
               {!data?.length && <tr><td colSpan={8} className="text-center text-muted py-10">Nenhuma OS {s !== "todas" ? `com status “${STATUS[s]?.label}”` : ""} encontrada.</td></tr>}

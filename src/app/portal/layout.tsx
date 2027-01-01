@@ -21,6 +21,7 @@ export default async function PortalLayout({ children }: { children: React.React
         <nav aria-label="Menu do portal" className="flex flex-wrap gap-6 text-[15px] font-medium text-muted">
           <Link href="/portal" className="hover:text-ink">Meus pedidos</Link>
           <Link href="/portal/novo" className="hover:text-ink">Enviar novo caso</Link>
+          <Link href="/portal/faturas" className="hover:text-ink">Faturas</Link>
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <div className="w-9 h-9 rounded-full bg-brand-soft text-brand-dark flex items-center justify-center text-[13px] font-bold">{iniciais}</div>

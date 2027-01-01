@@ -22,6 +22,7 @@ export default async function Painel() {
   (materiais.data ?? []).forEach((i) => (porMaterial[i.material] = (porMaterial[i.material] ?? 0) + i.qtd));
   const maxMat = Math.max(1, ...Object.values(porMaterial));
   const nSolic = solic.count ?? 0;
+  const valores = perfil?.papel !== "producao";
 
   return (
     <>
@@ -49,10 +50,10 @@ export default async function Painel() {
             <span className="font-display text-[34px] font-semibold">{v}</span>
           </div>
         ))}
-        <div className="rounded-2xl bg-graphite p-5 flex flex-col gap-2">
+        {valores && <div className="rounded-2xl bg-graphite p-5 flex flex-col gap-2">
           <span className="text-[13.5px] text-[#C3C9D1] font-medium">Produzido no mês</span>
           <span className="font-display text-[30px] font-semibold text-white">{brl(totalMes)}</span>
-        </div>
+        </div>}
       </div>
       <div className="flex flex-wrap gap-6 items-start">
         <section className="card flex-[2_1_560px] min-w-0 overflow-hidden">
@@ -62,7 +63,7 @@ export default async function Painel() {
           </div>
           <div className="overflow-x-auto">
             <table className="tbl min-w-[600px]">
-              <thead><tr><th>Nº OS</th><th>Cliente</th><th>Paciente</th><th>Status</th><th className="text-right">Valor</th></tr></thead>
+              <thead><tr><th>Nº OS</th><th>Cliente</th><th>Paciente</th><th>Status</th>{valores && <th className="text-right">Valor</th>}</tr></thead>
               <tbody>
                 {(ultimas.data ?? []).map((o) => (
                   <tr key={o.id}>
@@ -71,7 +72,7 @@ export default async function Painel() {
                     <td>{(o.clientes as any)?.nome}</td>
                     <td>{o.paciente}</td>
                     <td><Status s={o.status} /></td>
-                    <td className="text-right whitespace-nowrap">{brl(o.total)}</td>
+                    {valores && <td className="text-right whitespace-nowrap">{brl(o.total)}</td>}
                   </tr>
                 ))}
                 {!ultimas.data?.length && <tr><td colSpan={5} className="text-center text-muted py-10">Nenhuma OS ainda. <Link className="text-brand-dark font-semibold" href="/admin/os/nova">Abrir a primeira</Link></td></tr>}

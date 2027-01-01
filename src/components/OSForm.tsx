@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { brl, LOWER, nomeArquivoSeguro, UPPER } from "@/lib/format";
+import { avisar } from "./Avisar";
 
 export type Produto = { id: string; nome: string; unidade: string; por_elemento: boolean };
 export type Entrega = { codigo: string; nome: string; descricao: string | null; valor: number };
@@ -120,6 +121,7 @@ export function OSForm(props: {
       }
       await supabase.from("os_arquivos").insert({ os_id: os.id, nome: f.name, path, tamanho: f.size });
     }
+    if (modo === "portal") avisar("nova_solicitacao", { os_id: os.id });
     router.push(modo === "equipe" ? `/admin/os/${os.id}` : `/portal/pedido/${os.id}?enviado=1`);
     router.refresh();
   }
