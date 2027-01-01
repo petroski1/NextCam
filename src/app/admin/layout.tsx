@@ -4,6 +4,7 @@ import { getSessao } from "@/lib/supabase/server";
 import { Logo } from "@/components/Logo";
 import { AdminNav } from "@/components/AdminNav";
 import { Sair } from "@/components/Sair";
+import { AvisoToast } from "@/components/AvisoToast";
 import { PAPEIS } from "@/lib/format";
 import { PODE } from "@/lib/perms";
 
@@ -46,6 +47,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </header>
         <div className="px-6 lg:px-10 pt-8 pb-12 flex flex-col gap-6">{children}</div>
+        <AvisoToast />
       </main>
     </div>
   );

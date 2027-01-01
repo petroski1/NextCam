@@ -4,6 +4,7 @@ import { getSessao } from "@/lib/supabase/server";
 import { carregarFatura } from "@/lib/fatura";
 import { FaturaCorpo } from "@/components/FaturaCorpo";
 import { FaturaAcoes } from "@/components/FaturaAcoes";
+import { HistoricoAvisos } from "@/components/HistoricoAvisos";
 import { PODE } from "@/lib/perms";
 import { dataHoraBR, hojeSP, isoData } from "@/lib/format";
 import { BotaoWhats } from "@/components/BotaoWhats";
@@ -17,7 +18,10 @@ export default async function Fatura({ params }: { params: Promise<{ id: string 
   const dados = await carregarFatura(supabase, id);
   if (!dados) notFound();
   const { f } = dados;
-  const { data: cli } = await supabase.from("clientes").select("celular, telefone").eq("id", f.cliente_id).maybeSingle();
+  const [{ data: cli }, { data: avisos }] = await Promise.all([
+    supabase.from("clientes").select("celular, telefone").eq("id", f.cliente_id).maybeSingle(),
+    supabase.from("notificacoes").select("id, created_at, assunto, evento, para, status, erro").eq("fatura_id", f.id).order("created_at", { ascending: false }),
+  ]);
   const h = await headers();
   const base = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const hoje = isoData(hojeSP());
@@ -33,6 +37,7 @@ export default async function Fatura({ params }: { params: Promise<{ id: string 
       </div>
       <FaturaCorpo dados={dados} />
       <FaturaAcoes id={f.id} status={f.status} podeFinanceiro={PODE.financeiro(perfil.papel)} />
+      <HistoricoAvisos avisos={avisos ?? []} />
     </>
   );
 }

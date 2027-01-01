@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { avisar } from "./Avisar";
+import { avisar, textoAviso } from "./Avisar";
 import { isoData } from "@/lib/format";
 
 export function FaturaAcoes({ id, status, podeFinanceiro }: { id: string; status: string; podeFinanceiro: boolean }) {
@@ -23,7 +23,7 @@ export function FaturaAcoes({ id, status, podeFinanceiro }: { id: string; status
       <h2 className="text-[17px] font-semibold">Ações</h2>
       <div className="flex flex-wrap gap-2">
         <a href={`/imprimir/fatura/${id}`} target="_blank" className="btn">Imprimir / PDF</a>
-        {status !== "cancelada" && <button className="btn" onClick={() => { avisar("fatura", { fatura_id: id }); setMsg("Envio por e-mail solicitado. Veja o resultado em Configurações → Avisos enviados."); }}>Enviar por e-mail</button>}
+        {status !== "cancelada" && <button className="btn" onClick={async () => { setMsg("Enviando e-mail…"); setMsg(textoAviso(await avisar("fatura", { fatura_id: id }))); }}>Enviar por e-mail</button>}
       </div>
       {podeFinanceiro && status === "aberta" && (
         <div className="flex flex-col gap-3 p-4 rounded-xl bg-green-50/60 border border-green-200">

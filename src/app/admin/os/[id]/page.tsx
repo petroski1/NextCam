@@ -5,6 +5,7 @@ import { brl, dataBR, dataHoraBR } from "@/lib/format";
 import { Status } from "@/components/Status";
 import { Arquivos } from "@/components/Arquivos";
 import { OSAcoes } from "@/components/OSAcoes";
+import { HistoricoAvisos } from "@/components/HistoricoAvisos";
 import { Resposta } from "@/components/Resposta";
 import { PODE } from "@/lib/perms";
 import { Imprimir } from "@/components/Imprimir";
@@ -16,11 +17,12 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
   const valores = PODE.verValores(papel);
   const { data: os } = await supabase.from("os").select("*, clientes(id, nome, codigo, tabelas_preco(nome)), entregas(nome)").eq("id", id).maybeSingle();
   if (!os) notFound();
-  const [itens, arquivos, nota, hist] = await Promise.all([
+  const [itens, arquivos, nota, hist, avisos] = await Promise.all([
     supabase.from("os_itens").select("*").eq("os_id", id).order("material"),
     supabase.from("os_arquivos").select("*").eq("os_id", id).order("created_at"),
     supabase.from("os_notas_internas").select("texto").eq("os_id", id).maybeSingle(),
     supabase.from("os_historico").select("*").eq("os_id", id).order("created_at", { ascending: false }),
+    supabase.from("notificacoes").select("id, created_at, assunto, evento, para, status, erro").eq("os_id", id).order("created_at", { ascending: false }),
   ]);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const cli = os.clientes as any;
@@ -84,6 +86,7 @@ export default async function DetalheOS({ params }: { params: Promise<{ id: stri
               ))}
             </ol>
           </section>
+          <HistoricoAvisos avisos={avisos.data ?? []} />
         </div>
       </div>
     </>

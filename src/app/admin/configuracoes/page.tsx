@@ -1,10 +1,10 @@
 import { EmailTeste } from "@/components/EmailTeste";
+import { AVISO_ST, motivoErro } from "@/lib/avisos";
 import { redirect } from "next/navigation";
 import { getSessao } from "@/lib/supabase/server";
 import { ConfigForm } from "@/components/ConfigForm";
 import { dataHoraBR } from "@/lib/format";
 
-const ST: Record<string, string> = { enviado: "Enviado", sem_provedor: "Não enviado · e-mail não configurado", sem_destinatario: "Sem destinatário", erro: "Erro" };
 
 export default async function Configuracoes() {
   const { supabase, perfil } = await getSessao();
@@ -30,7 +30,7 @@ export default async function Configuracoes() {
           <table className="tbl min-w-[620px]">
             <thead><tr><th>Quando</th><th>Aviso</th><th>Para</th><th>Situação</th></tr></thead>
             <tbody>
-              {(avisos ?? []).map((a) => <tr key={a.id}><td className="whitespace-nowrap">{dataHoraBR(a.created_at)}</td><td>{a.assunto ?? a.evento}</td><td className="break-all">{a.para ?? "—"}</td><td>{ST[a.status] ?? a.status}{a.erro ? ` · ${a.erro}` : ""}</td></tr>)}
+              {(avisos ?? []).map((a) => <tr key={a.id}><td className="whitespace-nowrap">{dataHoraBR(a.created_at)}</td><td>{a.assunto ?? a.evento}</td><td className="break-all">{a.para ?? "—"}</td><td><span className={`chip ${(AVISO_ST[a.status] ?? { cls: "" }).cls}`}>{(AVISO_ST[a.status] ?? { label: a.status }).label}</span>{a.erro && <div className="text-[13px] text-red-800 mt-1">{motivoErro(a.erro)}</div>}</td></tr>)}
               {!avisos?.length && <tr><td colSpan={4} className="text-center text-muted py-6">Nenhum aviso ainda.</td></tr>}
             </tbody>
           </table>

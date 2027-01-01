@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { brl } from "@/lib/format";
+import { motivoErro } from "@/lib/avisos";
 
 type Corpo = { evento: string; os_id?: string; fatura_id?: string };
 
@@ -81,12 +82,12 @@ export async function POST(req: NextRequest) {
   const registro = { evento: body.evento, os_id: body.os_id ?? null, fatura_id: body.fatura_id ?? null, para: para.join(", ") || null, assunto };
   if (!para.length) {
     await supabase.from("notificacoes").insert({ ...registro, status: "sem_destinatario" });
-    return NextResponse.json({ ok: false, motivo: "sem destinatário" });
+    return NextResponse.json({ ok: false, motivo: body.evento === "nova_solicitacao" || body.evento === "teste" ? "o e-mail da equipe não está preenchido em Configurações." : "o cliente não tem e-mail cadastrado." });
   }
   const chave = process.env.RESEND_API_KEY;
   if (!chave) {
     await supabase.from("notificacoes").insert({ ...registro, status: "sem_provedor" });
-    return NextResponse.json({ ok: false, motivo: "provedor de e-mail não configurado" });
+    return NextResponse.json({ ok: false, motivo: "o envio de e-mail ainda não foi configurado (Resend)." });
   }
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -96,8 +97,8 @@ export async function POST(req: NextRequest) {
   if (!r.ok) {
     const erro = (await r.text()).slice(0, 300);
     await supabase.from("notificacoes").insert({ ...registro, status: "erro", erro });
-    return NextResponse.json({ ok: false, erro }, { status: 502 });
+    return NextResponse.json({ ok: false, para: para.join(", "), motivo: motivoErro(erro) });
   }
   await supabase.from("notificacoes").insert({ ...registro, status: "enviado" });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, para: para.join(", ") });
 }
