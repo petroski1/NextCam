@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_URL, SUPABASE_KEY } from "@/lib/supabase/config";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 export async function createClient() {
   const cookieStore = await cookies();
@@ -34,10 +35,15 @@ export type Perfil = {
   trocar_senha: boolean;
 };
 
-export async function getSessao() {
+// Uma vez por requisição (o layout e a página compartilham o resultado).
+// getClaims confere o token localmente quando o projeto usa chaves assimétricas,
+// sem ir ao servidor de login a cada clique.
+export const getSessao = cache(async () => {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { supabase, user: null, perfil: null as Perfil | null };
-  const { data: perfil } = await supabase.from("perfis").select("*").eq("id", user.id).maybeSingle();
+  const { data } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  if (!sub) return { supabase, user: null, perfil: null as Perfil | null };
+  const user = { id: sub, email: (data.claims.email as string | undefined) ?? "" };
+  const { data: perfil } = await supabase.from("perfis").select("*").eq("id", sub).maybeSingle();
   return { supabase, user, perfil: (perfil as Perfil | null) };
-}
+});

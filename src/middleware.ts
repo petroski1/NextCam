@@ -20,7 +20,8 @@ export async function middleware(request: NextRequest) {
       },
     }
   );
-  const { data: { user } } = await supabase.auth.getUser();
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub;
   const path = request.nextUrl.pathname;
   const protegida = path.startsWith("/admin") || path.startsWith("/portal") || path.startsWith("/trocar-senha");
   if (!user && protegida) {
