@@ -27,6 +27,8 @@ export async function middleware(request: NextRequest) {
   if (!user && protegida) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    url.search = "";
+    url.searchParams.set("next", path + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
   return response;

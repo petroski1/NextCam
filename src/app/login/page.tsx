@@ -35,7 +35,10 @@ export default function LoginPage() {
       setCarregando(false);
       return;
     }
-    router.replace(perfil.trocar_senha ? "/trocar-senha" : perfil.papel === "cliente" ? "/portal" : "/admin");
+    const next = new URLSearchParams(window.location.search).get("next") ?? "";
+    const area = perfil.papel === "cliente" ? "/portal" : "/admin";
+    const destino = next.startsWith(area) ? next : area;
+    router.replace(perfil.trocar_senha ? `/trocar-senha?next=${encodeURIComponent(destino)}` : destino);
     router.refresh();
   }
 

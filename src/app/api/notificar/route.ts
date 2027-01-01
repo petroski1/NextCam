@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
       const m = mapa[body.evento];
       if (!m) return NextResponse.json({ erro: "evento inválido" }, { status: 400 });
       assunto = `${m[0]} · ${os.numero ? "OS " + os.numero : os.paciente}`;
-      html = layout(m[0], m[1], `${base}/portal/pedido/${os.id}`, "Ver no portal");
+      html = layout(m[0], [...m[1], `<span style="color:#5A6270;font-size:13px">Para abrir, entre no portal NextCam com o seu acesso.</span>`], `${base}/portal/pedido/${os.id}`, "Ver no portal");
     }
   } else if (body.fatura_id) {
     const { data: f } = await supabase.from("faturas").select("id, numero, total, vencimento, cliente_id, status").eq("id", body.fatura_id).maybeSingle();
@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     const venc = f.vencimento.split("-").reverse().join("/");
     const lembrete = body.evento === "lembrete";
     assunto = `${lembrete ? "Lembrete: " : ""}Fatura ${f.numero} · ${brl(f.total)} · vence ${venc}`;
-    html = layout(lembrete ? "Lembrete de pagamento" : "Sua fatura NextCam", [`Fatura <b>${f.numero}</b> no valor de <b>${brl(f.total)}</b>, com vencimento em <b>${venc}</b>.`, "Pague com o QR Code Pix na fatura. O valor já vem preenchido."], `${base}/portal/faturas`, "Ver fatura e pagar");
+    html = layout(lembrete ? "Lembrete de pagamento" : "Sua fatura NextCam", [`Fatura <b>${f.numero}</b> no valor de <b>${brl(f.total)}</b>, com vencimento em <b>${venc}</b>.`, "Pague com o QR Code Pix na fatura.", `<span style="color:#5A6270;font-size:13px">Para abrir, entre no portal NextCam com o seu acesso.</span>`], `${base}/portal/faturas?f=${f.id}`, "Ver fatura e pagar");
   } else if (body.evento === "teste") {
     const { data: eu } = await supabase.from("perfis").select("papel").eq("id", user.id).maybeSingle();
     if (eu?.papel !== "admin") return NextResponse.json({ erro: "só administradores" }, { status: 403 });
