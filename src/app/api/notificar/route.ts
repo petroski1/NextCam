@@ -68,6 +68,12 @@ export async function POST(req: NextRequest) {
     const lembrete = body.evento === "lembrete";
     assunto = `${lembrete ? "Lembrete: " : ""}Fatura ${f.numero} · ${brl(f.total)} · vence ${venc}`;
     html = layout(lembrete ? "Lembrete de pagamento" : "Sua fatura NextCam", [`Fatura <b>${f.numero}</b> no valor de <b>${brl(f.total)}</b>, com vencimento em <b>${venc}</b>.`, "Pague com o QR Code Pix na fatura. O valor já vem preenchido."], `${base}/portal/faturas`, "Ver fatura e pagar");
+  } else if (body.evento === "teste") {
+    const { data: eu } = await supabase.from("perfis").select("papel").eq("id", user.id).maybeSingle();
+    if (eu?.papel !== "admin") return NextResponse.json({ erro: "só administradores" }, { status: 403 });
+    para = config?.email_equipe ? [config.email_equipe] : [];
+    assunto = "Teste de e-mail do sistema NextCam";
+    html = layout("Os avisos por e-mail estão funcionando", ["Este é um teste enviado pela tela de Configurações.", "A partir de agora a equipe e os clientes recebem os avisos do sistema."], `${base}/admin`, "Abrir o sistema");
   } else {
     return NextResponse.json({ erro: "faltam dados" }, { status: 400 });
   }

@@ -1,3 +1,4 @@
+import { EmailTeste } from "@/components/EmailTeste";
 import { redirect } from "next/navigation";
 import { getSessao } from "@/lib/supabase/server";
 import { ConfigForm } from "@/components/ConfigForm";
@@ -23,6 +24,7 @@ export default async function Configuracoes() {
           <span className={`chip ${emailAtivo ? "bg-green-50 text-green-800" : "bg-amber-50 text-amber-800"}`}>{emailAtivo ? "Envio ativo" : "Envio não configurado"}</span>
         </div>
         {!emailAtivo && <p className="text-sm text-muted">Os avisos já são registrados abaixo, mas só saem por e-mail depois de configurar um provedor de envio (Resend) na Vercel.</p>}
+        {emailAtivo && <EmailTeste />}
         <p className="text-sm">O sistema avisa: a equipe quando chega uma solicitação do portal; o cliente quando a NextCam pede ajuste, recusa, aceita, marca como pronta ou entregue; e o cliente quando uma fatura é enviada ou cobrada.</p>
         <div className="overflow-x-auto">
           <table className="tbl min-w-[620px]">
