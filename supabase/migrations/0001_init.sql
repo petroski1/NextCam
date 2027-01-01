@@ -474,6 +474,6 @@ join public.tabelas_preco t on t.nome = v.tabela
 join public.produtos p on p.nome = v.produto;
 
 insert into public.entregas (codigo, nome, descricao, valor, ordem) values
-  ('motoboy', 'Motoboy', 'Região de Campinas', 25, 1),
+  ('motoboy', 'Motoboy', 'Entrega local', 25, 1),
   ('sedex', 'SEDEX', 'Outros estados · pago pelo cliente', 0, 2),
   ('outros', 'Outros', 'Retirada ou transportadora', 0, 3);

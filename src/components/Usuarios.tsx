@@ -90,7 +90,9 @@ export function Usuarios({ usuarios, clientes, meuId, clienteInicial }: { usuari
           <section className="card p-5 text-sm flex flex-col gap-2">
             <h2 className="text-[17px] font-semibold">O que cada perfil faz</h2>
             <p><strong>Administrador:</strong> tudo, inclusive usuários e preços.</p>
-            <p><strong>Atendimento, Produção e Financeiro:</strong> veem e tratam OS, solicitações e clientes. Nesta primeira versão têm o mesmo acesso; as restrições por perfil entram na fase 2.</p>
+            <p><strong>Atendimento:</strong> solicitações do portal, OS e clientes.</p>
+            <p><strong>Produção:</strong> andamento das OS e estoque, sem ver valores.</p>
+            <p><strong>Financeiro:</strong> clientes, extratos, faturas e devedores.</p>
           </section>
         )}
       </div>

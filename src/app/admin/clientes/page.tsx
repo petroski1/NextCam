@@ -11,7 +11,7 @@ export default async function Clientes({ searchParams }: { searchParams: Promise
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5"><h1 className="h1">Clientes</h1><p className="text-muted text-[15px]">{ativos} ativos · {(data?.length ?? 0) - ativos} inativos</p></div>
+        <div className="flex flex-col gap-1.5"><h1 className="h1">Clientes</h1><p className="text-muted text-[15px]">{ativos} {ativos === 1 ? "ativo" : "ativos"} · {(data?.length ?? 0) - ativos} {(data?.length ?? 0) - ativos === 1 ? "inativo" : "inativos"}</p></div>
         <div className="flex gap-2 flex-wrap">
           <form className="flex gap-2"><input name="q" defaultValue={q} aria-label="Buscar cliente" placeholder="Nome, código, CNPJ ou CPF" className="input w-64" /><button className="btn">Buscar</button></form>
           <Link href="/admin/clientes/novo" className="btn-primary">+ Novo cliente</Link>

@@ -9,14 +9,16 @@ export default async function Painel() {
   hoje.setHours(0, 0, 0, 0);
   const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString();
 
-  const [solic, producao, prontas, mes, ultimas, materiais] = await Promise.all([
+  const [solic, producao, prontas, mes, ultimas, materiais, estoque] = await Promise.all([
     supabase.from("os").select("id", { count: "exact", head: true }).eq("status", "solicitada"),
     supabase.from("os").select("id", { count: "exact", head: true }).eq("status", "producao"),
     supabase.from("os").select("id", { count: "exact", head: true }).eq("status", "pronta"),
     supabase.from("os").select("total, status").gte("created_at", inicioMes).in("status", ["recebida", "producao", "pronta", "entregue"]),
     supabase.from("os").select("id, numero, paciente, status, total, created_at, clientes(nome)").order("created_at", { ascending: false }).limit(6),
     supabase.from("os_itens").select("material, qtd, os!inner(created_at, status)").gte("os.created_at", inicioMes).in("os.status", ["recebida", "producao", "pronta", "entregue"]),
+    supabase.from("estoque_itens").select("nome, quantidade, minimo, unidade").eq("ativo", true),
   ]);
+  const baixos = (estoque.data ?? []).filter((e) => Number(e.quantidade) <= Number(e.minimo));
   const totalMes = (mes.data ?? []).reduce((t, o) => t + Number(o.total), 0);
   const porMaterial: Record<string, number> = {};
   (materiais.data ?? []).forEach((i) => (porMaterial[i.material] = (porMaterial[i.material] ?? 0) + i.qtd));
@@ -37,6 +39,16 @@ export default async function Painel() {
             <strong>{nSolic === 1 ? "Nova solicitação do portal" : "Novas solicitações do portal"}</strong> aguardando conferência
           </span>
           <span className="text-sm font-semibold text-orange-800">Conferir agora →</span>
+        </Link>
+      )}
+      {baixos.length > 0 && (
+        <Link href="/admin/estoque" className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 rounded-2xl bg-red-50 border border-red-200">
+          <span className="text-[15px] text-red-900">
+            <strong>Estoque baixo:</strong>{" "}
+            {baixos.slice(0, 3).map((e) => `${e.nome} (${Number(e.quantidade).toLocaleString("pt-BR")} ${e.unidade ?? ""})`).join(" · ")}
+            {baixos.length > 3 ? ` e mais ${baixos.length - 3}` : ""}
+          </span>
+          <span className="text-sm font-semibold text-red-800">Ver estoque →</span>
         </Link>
       )}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">

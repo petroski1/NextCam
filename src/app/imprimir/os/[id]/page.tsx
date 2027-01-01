@@ -90,7 +90,7 @@ export default async function ImprimirOS({ params, searchParams }: { params: Pro
           )}
           {fechamento && (
             <>
-              <div className="text-[10pt] text-neutral-600">Cobrança no extrato do mês, com Pix{" "}ou boleto.</div>
+              <div className="text-[10pt] text-neutral-600">Cobrança no extrato do mês, com Pix.</div>
               <div className="grid grid-cols-2 gap-10 mt-8"><div className="border-t border-black pt-1 text-[9pt]">Entregue por · data</div><div className="border-t border-black pt-1 text-[9pt]">Recebido por · data</div></div>
             </>
           )}
