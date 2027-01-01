@@ -1,4 +1,5 @@
 "use client";
+import { mascarar } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -14,10 +15,10 @@ const vazio: ClienteDados = { nome: "", cnpj: "", cpf: "", email: "", telefone: 
 export function ClienteForm({ inicial, tabelas }: { inicial?: Partial<ClienteDados>; tabelas: { id: string; nome: string }[] }) {
   const supabase = createClient();
   const router = useRouter();
-  const [d, setD] = useState<ClienteDados>({ ...vazio, tabela_id: tabelas[0]?.id ?? "", ...Object.fromEntries(Object.entries(inicial ?? {}).map(([k, v]) => [k, v ?? ""])) } as ClienteDados);
+  const [d, setD] = useState<ClienteDados>({ ...vazio, tabela_id: tabelas[0]?.id ?? "", ...Object.fromEntries(Object.entries(inicial ?? {}).map(([k, v]) => [k, typeof v === "string" ? mascarar(k, v) : v ?? ""])) } as ClienteDados);
   const [msg, setMsg] = useState("");
   const [ocupado, setOcupado] = useState(false);
-  const set = (k: keyof ClienteDados) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setD({ ...d, [k]: e.target.value });
+  const set = (k: keyof ClienteDados) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setD({ ...d, [k]: mascarar(k, e.target.value) });
 
   async function buscarCep() {
     const cep = d.cep.replace(/\D/g, "");

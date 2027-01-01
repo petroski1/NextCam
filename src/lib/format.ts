@@ -56,3 +56,19 @@ export function situacaoFatura(f: { status: string; vencimento: string }) {
   if (f.status === "aberta" && f.vencimento < isoData(hojeSP())) return "vencida";
   return f.status;
 }
+
+// Máscaras de digitação (aceitam o valor já formatado ou só números)
+const dig = (v: string, max: number) => v.replace(/\D/g, "").slice(0, max);
+export const MASCARA: Record<string, (v: string) => string> = {
+  cnpj: (v) => dig(v, 14).replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2"),
+  cpf: (v) => dig(v, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"),
+  cep: (v) => dig(v, 8).replace(/(\d{5})(\d)/, "$1-$2"),
+  telefone: (v) => {
+    const d = dig(v, 11);
+    if (d.length <= 2) return d.length ? `(${d}` : "";
+    if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}${d.length > 6 ? "-" + d.slice(6) : ""}`;
+    return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+  },
+};
+MASCARA.celular = MASCARA.telefone;
+export const mascarar = (k: string, v: string) => (MASCARA[k] ? MASCARA[k](v) : v);

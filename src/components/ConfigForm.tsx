@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { mascarar } from "@/lib/format";
 
 type C = Record<string, string | number | null>;
 const CAMPOS: [string, string, string?][] = [
@@ -15,7 +16,7 @@ const CAMPOS: [string, string, string?][] = [
 
 export function ConfigForm({ inicial }: { inicial: C }) {
   const router = useRouter();
-  const [d, setD] = useState<C>(inicial);
+  const [d, setD] = useState<C>({ ...inicial, cnpj: mascarar("cnpj", String(inicial.cnpj ?? "")), telefone: mascarar("telefone", String(inicial.telefone ?? "")) });
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [salvando, setSalvando] = useState(false);
   async function salvar(e: React.FormEvent) {
@@ -35,7 +36,7 @@ export function ConfigForm({ inicial }: { inicial: C }) {
         {CAMPOS.map(([k, l, dica]) => (
           <div key={k} className="flex flex-col gap-1.5">
             <label htmlFor={k} className="label">{l}</label>
-            <input id={k} className="input" value={String(d[k] ?? "")} onChange={(e) => setD({ ...d, [k]: e.target.value })} />
+            <input id={k} className="input" value={String(d[k] ?? "")} inputMode={k === "cnpj" || k === "telefone" || k === "whatsapp" || k === "vencimento_dias" ? "numeric" : undefined} onChange={(e) => setD({ ...d, [k]: mascarar(k, e.target.value) })} />
             {dica && <span className="text-xs text-muted">{dica}</span>}
           </div>
         ))}
