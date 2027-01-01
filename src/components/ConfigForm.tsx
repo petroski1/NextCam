@@ -37,6 +37,11 @@ export function ConfigForm({ inicial }: { inicial: C }) {
           </div>
         ))}
       </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="mensagem_cobranca" className="label">Mensagem de cobrança no WhatsApp</label>
+        <textarea id="mensagem_cobranca" rows={10} className="input h-auto py-2.5 font-mono text-[13.5px]" value={String(d.mensagem_cobranca ?? "")} onChange={(e) => setD({ ...d, mensagem_cobranca: e.target.value })} />
+        <span className="text-xs text-muted">Campos que o sistema preenche: {"{cliente}"} {"{fatura}"} {"{valor}"} {"{vencimento}"} {"{atraso}"} {"{pix}"} {"{link}"}</span>
+      </div>
       <div className="flex items-center gap-3"><button className="btn-primary">Salvar</button>{msg && <span className="text-sm text-muted">{msg}</span>}</div>
     </form>
   );
