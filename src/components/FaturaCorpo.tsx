@@ -51,7 +51,6 @@ export function FaturaCorpo({ dados }: { dados: { f: any; os: any[]; pix: { codi
           </div>
         )}
         {f.status === "aberta" && !pix && <p className="text-sm text-muted">Cadastre a chave Pix em Configurações para o QR Code aparecer aqui.</p>}
-        <p className="text-xs text-muted">Boleto bancário: disponível quando a integração com o Banco Inter for ativada.</p>
       </aside>
     </div>
   );

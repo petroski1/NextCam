@@ -17,7 +17,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
     supabase.from("os_arquivos").select("*").eq("os_id", id).order("created_at"),
   ]);
   const passos = ["solicitada", "producao", "pronta", "entregue"];
-  const atual = os.status === "ajuste" ? 0 : Math.max(0, passos.indexOf(os.status === "recebida" ? "producao" : os.status));
+  const atual = os.status === "ajuste" ? 0 : os.status === "entregue" ? passos.length : Math.max(0, passos.indexOf(os.status === "recebida" ? "producao" : os.status));
 
   return (
     <>
@@ -36,7 +36,7 @@ export default async function Pedido({ params, searchParams }: { params: Promise
           {["Enviado", "Em produção", "Pronto", "Entregue"].map((l, k) => (
             <div key={l} className="flex items-center gap-3">
               <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${k < atual ? "bg-green-700 text-white" : k === atual ? "bg-brand text-white" : "border-2 border-[#C9CED6] text-muted"}`}>{k < atual ? "✓" : k + 1}</span>
-              <span className={`text-[14.5px] font-semibold ${k > atual ? "text-muted" : ""}`}>{l}{k === 3 && os.previsao ? ` · previsão ${dataBR(os.previsao)}` : ""}</span>
+              <span className={`text-[14.5px] font-semibold ${k > atual ? "text-muted" : ""}`}>{l}{k === 3 && os.previsao && os.status !== "entregue" ? ` · previsão ${dataBR(os.previsao)}` : ""}</span>
             </div>
           ))}
         </section>
